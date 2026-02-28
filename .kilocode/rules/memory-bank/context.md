@@ -86,3 +86,4 @@ export async function GET() {
 |------|---------|
 | Initial | Template created with base setup |
 | 2026-02-28 | Added gravitational simulation (`public/sim.html`) with black hole feature: radius sliders per body, Schwarzschild radius formula, black hole visual (accretion disk, photon sphere, event horizon, Hawking sparkles), panel style changes when BH active |
+| 2026-02-28 | Added BH absorption: when BH collides with planet, absorbs it (momentum conservation, radius/mass growth, energy burst + relativistic jets). After absorption, solo BH mode: BH grows alone, drifts to screen center, accelerating growth until it fills the screen, then black flash + auto-reset. |
