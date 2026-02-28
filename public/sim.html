@@ -347,6 +347,10 @@
         // ---- BLACK HOLE ANIMATION STATE ----
         let bhPulse = 0; // phase for accretion disk animation
 
+        // ---- ABSORPTION EVENT STATE ----
+        let absorptionBurst = null; // { x, y, timer, maxTimer, bhId, absorbedColor }
+        let absorptionParticles = [];
+
         function initStars() {
             stars = [];
             for (let i = 0; i < 400; i++) {
@@ -642,6 +646,8 @@
             
             gravWaves = [];
             wavePhase = 0;
+            absorptionBurst = null;
+            absorptionParticles = [];
             
             // Reset panel styles
             updatePanelStyle(1);
@@ -812,13 +818,28 @@
 
             if (isExploding) {
                 explosionTimer -= Math.abs(timeScaleVal);
-                particles.forEach(p => { 
-                    p.x += p.vx * timeScaleVal; 
-                    p.y -= p.vy * timeScaleVal; 
-                    p.life -= p.decay * Math.abs(timeScaleVal); 
+                particles.forEach(p => {
+                    p.x += p.vx * timeScaleVal;
+                    p.y -= p.vy * timeScaleVal;
+                    p.life -= p.decay * Math.abs(timeScaleVal);
                 });
                 if (explosionTimer <= 0) resetSimulation();
-                return; 
+                return;
+            }
+
+            // ---- ABSORPTION BURST ANIMATION ----
+            if (absorptionBurst) {
+                absorptionBurst.timer -= Math.abs(timeScaleVal);
+                absorptionParticles.forEach(p => {
+                    p.x += p.vx * timeScaleVal;
+                    p.y -= p.vy * timeScaleVal;
+                    p.life -= p.decay * Math.abs(timeScaleVal);
+                });
+                absorptionParticles = absorptionParticles.filter(p => p.life > 0);
+                if (absorptionBurst.timer <= 0) {
+                    absorptionBurst = null;
+                    absorptionParticles = [];
+                }
             }
 
             let subSteps = 500; 
@@ -832,7 +853,22 @@
                 let dist = Math.sqrt(dx*dx + dy*dy);
 
                 if (dist <= (getRadius(p1) + getRadius(p2))) {
-                    triggerExplosion(p1, p2); return;
+                    // If one is a black hole, absorb; otherwise explode
+                    if (p1.isBlackHole && !p2.isBlackHole) {
+                        triggerAbsorption(1, 2); return;
+                    } else if (p2.isBlackHole && !p1.isBlackHole) {
+                        triggerAbsorption(2, 1); return;
+                    } else if (p1.isBlackHole && p2.isBlackHole) {
+                        // Both black holes: bigger absorbs smaller
+                        if (getRadius(p1) >= getRadius(p2)) {
+                            triggerAbsorption(1, 2);
+                        } else {
+                            triggerAbsorption(2, 1);
+                        }
+                        return;
+                    } else {
+                        triggerExplosion(p1, p2); return;
+                    }
                 }
 
                 let force = (G * p1.m * p2.m) / (Math.max(dist, 5) * Math.max(dist, 5));
@@ -940,6 +976,115 @@
                     size: Math.random() * 4 + 1
                 });
             }
+        }
+
+        // ---- TRIGGER ABSORPTION: bhId absorbs absorbedId ----
+        function triggerAbsorption(bhId, absorbedId) {
+            let bh = bodies[bhId];
+            let absorbed = bodies[absorbedId];
+
+            // Conservation of momentum: BH gets combined momentum
+            let totalM = bh.m + absorbed.m;
+            bh.vx = (bh.vx * bh.m + absorbed.vx * absorbed.m) / totalM;
+            bh.vy = (bh.vy * bh.m + absorbed.vy * absorbed.m) / totalM;
+
+            // BH grows: radius increases by a fraction of absorbed body's radius
+            let absorbedR = getRadius(absorbed);
+            let growAmount = absorbedR * 0.35; // modest growth
+            let currentR = getRadius(bh);
+            let newR = currentR + growAmount;
+            bh.customRadius = newR;
+            // Update slider UI
+            let rSlider = document.getElementById('r' + bhId);
+            let rVal = document.getElementById('r' + bhId + '-val');
+            rSlider.value = newR;
+            rVal.innerText = newR.toFixed(1);
+
+            // BH mass increases slightly (absorbed mass)
+            bh.m = Math.min(bh.m + absorbed.m * 0.15, 1000);
+            let mSlider = document.getElementById('m' + bhId);
+            let mVal = document.getElementById('m' + bhId + '-val');
+            mSlider.value = bh.m;
+            mVal.innerText = Math.round(bh.m);
+
+            // Re-check black hole status (should still be BH)
+            bh.isBlackHole = checkBlackHole(bh);
+            updatePanelStyle(bhId);
+            updateSchwarzschildInfo(bhId);
+
+            // Absorption burst visual
+            let burstX = absorbed.x;
+            let burstY = absorbed.y;
+            absorptionBurst = {
+                x: burstX,
+                y: burstY,
+                timer: 80,
+                maxTimer: 80,
+                bhId: bhId,
+                absorbedColor: absorbed.lightColor
+            };
+
+            // Spawn energy release particles (jets + ring)
+            absorptionParticles = [];
+            let colors = ['#ffffff', '#cc88ff', '#aa44ff', '#ff88ff', absorbed.lightColor, '#ffddff'];
+            // Radial burst
+            for (let i = 0; i < 80; i++) {
+                let angle = Math.random() * Math.PI * 2;
+                let speed = Math.random() * 18 + 3;
+                absorptionParticles.push({
+                    x: burstX + Math.cos(angle) * (Math.random() * 4),
+                    y: burstY + Math.sin(angle) * (Math.random() * 4),
+                    vx: bh.vx + Math.cos(angle) * speed,
+                    vy: bh.vy - Math.sin(angle) * speed,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1.0,
+                    decay: Math.random() * 0.02 + 0.008,
+                    size: Math.random() * 3.5 + 0.8
+                });
+            }
+            // Relativistic jets (two narrow beams perpendicular to orbital plane)
+            for (let i = 0; i < 30; i++) {
+                let jetDir = (i < 15) ? 1 : -1;
+                let spread = (Math.random() - 0.5) * 0.4;
+                let speed = Math.random() * 30 + 15;
+                absorptionParticles.push({
+                    x: burstX,
+                    y: burstY,
+                    vx: bh.vx + Math.cos(Math.PI / 2 + spread) * speed * jetDir,
+                    vy: bh.vy - Math.sin(Math.PI / 2 + spread) * speed * jetDir,
+                    color: '#ffffff',
+                    life: 1.0,
+                    decay: Math.random() * 0.012 + 0.005,
+                    size: Math.random() * 2 + 0.5
+                });
+            }
+
+            // Reset absorbed body: move it far away and make it invisible (mass=1, very small)
+            // We keep the simulation running with just the BH effectively alone
+            absorbed.x = bh.x + 99999;
+            absorbed.y = bh.y + 99999;
+            absorbed.vx = bh.vx;
+            absorbed.vy = bh.vy;
+            absorbed.m = 1;
+            absorbed.customRadius = 0.01;
+            absorbed.isBlackHole = false;
+            absorbed.trail = [];
+            comTrail = [];
+            gravWaves = [];
+
+            // Update absorbed body UI
+            let mSlider2 = document.getElementById('m' + absorbedId);
+            let mVal2 = document.getElementById('m' + absorbedId + '-val');
+            mSlider2.value = 1;
+            mVal2.innerText = '1';
+            let rSlider2 = document.getElementById('r' + absorbedId);
+            let rVal2 = document.getElementById('r' + absorbedId + '-val');
+            rSlider2.value = 0;
+            rVal2.innerText = 'Auto';
+            absorbed.customRadius = 0;
+            absorbed.isBlackHole = false;
+            updatePanelStyle(absorbedId);
+            updateSchwarzschildInfo(absorbedId);
         }
 
         function drawStars(camX, camY) {
@@ -1203,6 +1348,57 @@
                 drawBlackHole(p2.x, p2.y, getRadius(p2), bhPulse + Math.PI); // offset phase for variety
             } else {
                 drawNormalBody(p2);
+            }
+
+            // ---- DRAW ABSORPTION BURST ----
+            if (absorptionBurst) {
+                let ab = absorptionBurst;
+                let progress = 1 - (ab.timer / ab.maxTimer); // 0 → 1
+
+                // Expanding shockwave ring (purple/white)
+                let shockR = progress * 60;
+                let shockAlpha = Math.max(0, 1 - progress * 1.2);
+                ctx.beginPath();
+                ctx.arc(ab.x, ab.y, shockR, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(200, 100, 255, ${shockAlpha * 0.9})`;
+                ctx.lineWidth = 4 / cameraScale;
+                ctx.stroke();
+
+                // Second ring (slightly delayed)
+                if (progress > 0.15) {
+                    let shockR2 = (progress - 0.15) * 50;
+                    let shockAlpha2 = Math.max(0, 1 - (progress - 0.15) * 1.4);
+                    ctx.beginPath();
+                    ctx.arc(ab.x, ab.y, shockR2, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(255, 200, 255, ${shockAlpha2 * 0.7})`;
+                    ctx.lineWidth = 2.5 / cameraScale;
+                    ctx.stroke();
+                }
+
+                // Flash at impact point
+                if (progress < 0.25) {
+                    let flashAlpha = (0.25 - progress) / 0.25;
+                    let flashGrad = ctx.createRadialGradient(ab.x, ab.y, 0, ab.x, ab.y, 20);
+                    flashGrad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+                    flashGrad.addColorStop(0.5, `rgba(200, 100, 255, ${flashAlpha * 0.6})`);
+                    flashGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.beginPath();
+                    ctx.arc(ab.x, ab.y, 20, 0, Math.PI * 2);
+                    ctx.fillStyle = flashGrad;
+                    ctx.fill();
+                }
+
+                // Absorption particles
+                absorptionParticles.forEach(p => {
+                    if (p.life > 0) {
+                        ctx.globalAlpha = Math.max(0, p.life * 0.9);
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size / cameraScale, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+                ctx.globalAlpha = 1.0;
             }
 
             let refVx = isComFrame ? comVx : 0;
