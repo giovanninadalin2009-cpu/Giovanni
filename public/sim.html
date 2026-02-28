@@ -37,7 +37,7 @@
             padding: 6px;
             display: flex;
             flex-direction: column;
-            justify-content: space-evenly; 
+            gap: 6px;
             z-index: 10;
             user-select: none; 
             -webkit-user-select: none;
@@ -89,11 +89,14 @@
         #resetBtn { background-color: #555555; } 
         #resetBtn:active { background-color: #333333; }
         
-        #centerBtn { background-color: #ff0000; margin-bottom: 2px; color: white; }
+        #centerBtn { background-color: #ff0000; color: white; }
         #centerBtn:active { background-color: #cc0000; }
         
-        #refFrameBtn { background-color: #666666; width: 100%; margin-bottom: 2px;}
+        #refFrameBtn { background-color: #666666; width: 100%; }
         #refFrameBtn:active { background-color: #444444; }
+
+        #addPlanetsBtn { background-color: #00897b; width: 100%; }
+        #addPlanetsBtn:active { background-color: #00695c; }
 
         .panel {
             background: #2a2a2a;
@@ -102,13 +105,15 @@
         }
         .panel.blue { border-top: 3px solid #0077ff; }
         .panel.yellow { border-top: 3px solid #ffcc00; } 
+        .panel.extra { border-top: 3px solid #aaaaaa; }
         /* Black hole panel style */
-        .panel.blackhole1 { border-top: 3px solid #aa00ff; background: #1a0a2a; }
-        .panel.blackhole2 { border-top: 3px solid #aa00ff; background: #1a0a2a; }
+        .panel.blackhole { border-top: 3px solid #aa00ff; background: #1a0a2a; }
         
         h3 { font-size: 12px; margin-bottom: 5px; text-align: center; }
-        .control-group { margin-bottom: 4px; text-align: left; }
-        label { display: block; font-size: 10px; margin-bottom: 2px; color: #ccc; }
+        .control-group { margin-bottom: 4px; }
+        label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; margin-bottom: 2px; color: #ccc; }
+        label .lbl-name { flex: 1; }
+        label .lbl-val { text-align: right; min-width: 32px; color: #fff; }
         
         input[type="range"] { 
             width: 100%; 
@@ -131,6 +136,7 @@
             border: none;
             border-radius: 3px;
             cursor: pointer;
+            white-space: nowrap;
         }
         .btn-small:active { background-color: #0055cc; }
 
@@ -147,12 +153,26 @@
         }
         .brake-btn.blue { background-color: #0077ff; }
         .brake-btn.blue:active { background-color: #0055cc; }
-        
         .brake-btn.yellow { background-color: #ffcc00; color: #111; }
         .brake-btn.yellow:active { background-color: #e6b800; }
-
+        .brake-btn.extra { background-color: #555; }
+        .brake-btn.extra:active { background-color: #333; }
         .brake-btn.bh { background-color: #6600aa; }
         .brake-btn.bh:active { background-color: #440088; }
+
+        .remove-btn {
+            width: 100%;
+            padding: 4px;
+            border: none;
+            border-radius: 4px;
+            background-color: #8b0000;
+            color: white;
+            font-weight: bold;
+            font-size: 9px;
+            margin-top: 2px;
+            cursor: pointer;
+        }
+        .remove-btn:active { background-color: #5a0000; }
 
         .checkbox-container {
             display: flex;
@@ -190,6 +210,143 @@
             color: #aa44ff;
             font-weight: bold;
         }
+
+        /* ---- ADD PLANETS MODAL ---- */
+        #addPlanetsModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        #addPlanetsModal.open {
+            display: flex;
+        }
+        .modal-box {
+            background: #1e1e1e;
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 18px;
+            width: 320px;
+            max-width: 95vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            color: #fff;
+        }
+        .modal-box h2 {
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 12px;
+            color: #00e5cc;
+        }
+        .modal-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 11px;
+            gap: 8px;
+        }
+        .modal-row label {
+            display: block;
+            color: #ccc;
+            font-size: 11px;
+            margin-bottom: 0;
+            flex: 1;
+            justify-content: flex-start;
+        }
+        .modal-row input[type="number"],
+        .modal-row input[type="color"],
+        .modal-row input[type="range"] {
+            flex: 1;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            color: #fff;
+            padding: 3px 5px;
+            font-size: 11px;
+        }
+        .modal-row input[type="color"] {
+            height: 26px;
+            padding: 1px 2px;
+            cursor: pointer;
+        }
+        .modal-row .val-display {
+            min-width: 36px;
+            text-align: right;
+            font-size: 10px;
+            color: #aaa;
+        }
+        #planetCountRow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        #planetCountRow label {
+            font-size: 12px;
+            color: #ccc;
+            display: block;
+            margin-bottom: 0;
+        }
+        #planetCountInput {
+            width: 60px;
+            background: #333;
+            border: 1px solid #555;
+            border-radius: 4px;
+            color: #fff;
+            padding: 4px 6px;
+            font-size: 12px;
+            text-align: center;
+        }
+        #planetsList {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .planet-entry {
+            background: #2a2a2a;
+            border-radius: 6px;
+            padding: 8px;
+            border-left: 3px solid #00897b;
+        }
+        .planet-entry h4 {
+            font-size: 11px;
+            margin-bottom: 6px;
+            color: #00e5cc;
+        }
+        .modal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-btn.confirm { background: #00897b; color: #fff; }
+        .modal-btn.confirm:active { background: #00695c; }
+        .modal-btn.cancel { background: #555; color: #fff; }
+        .modal-btn.cancel:active { background: #333; }
+        #updatePlanetsBtn {
+            width: 100%;
+            padding: 5px;
+            background: #444;
+            border: 1px solid #666;
+            border-radius: 4px;
+            color: #ccc;
+            font-size: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        #updatePlanetsBtn:active { background: #333; }
     </style>
 </head>
 <body>
@@ -204,21 +361,23 @@
             <button id="centerBtn" class="btn-global" onclick="recenterSystem()">CENTRA SISTEMA</button>
 
             <div class="control-group">
-                <label>Sistema di Riferimento:</label>
+                <label><span class="lbl-name">Sistema di Riferimento:</span></label>
                 <button id="refFrameBtn" class="btn-global" onclick="toggleRefFrame()">STELLE FISSE</button>
             </div>
+
+            <button id="addPlanetsBtn" class="btn-global" onclick="openAddPlanetsModal()">+ AGGIUNGI PIANETI</button>
 
             <label class="checkbox-container">
                 <input type="checkbox" id="showTrails" checked> Mostra Scie
             </label>
 
             <div class="control-group">
-                <label>Lunghezza Scia: <span id="trailLen-val">500</span></label>
+                <label><span class="lbl-name">Lunghezza Scia:</span><span class="lbl-val" id="trailLen-val">500</span></label>
                 <input type="range" id="trailLen" min="0" max="3000" step="10" value="500">
             </div>
 
             <div class="control-group">
-                <label>Costante G: <span id="gScale-val">1.0X</span></label>
+                <label><span class="lbl-name">Costante G:</span><span class="lbl-val" id="gScale-val">1.0X</span></label>
                 <div class="flex-row">
                     <input type="range" id="gScale" min="0" max="5" step="0.1" value="1.0">
                     <button class="btn-small" onclick="resetG()">1X</button>
@@ -226,7 +385,7 @@
             </div>
 
             <div class="control-group">
-                <label>Scorrere del Tempo: <span id="timeScale-val">1.0X</span></label>
+                <label><span class="lbl-name">Scorrere del Tempo:</span><span class="lbl-val" id="timeScale-val">1.0X</span></label>
                 <div class="flex-row">
                     <input type="range" id="timeScale" min="-5" max="5" step="0.1" value="1.0">
                     <button class="btn-small" onclick="resetTime()">1X</button>
@@ -234,7 +393,7 @@
             </div>
 
             <div class="control-group">
-                <label>Tasso Perdita Energia</label>
+                <label><span class="lbl-name">Perdita Energia:</span></label>
                 <div class="flex-row">
                     <input type="range" id="energyLoss" min="0" max="6.25" step="0.25" value="0">
                     <span style="font-size: 9px; color: #888;">MAX</span>
@@ -246,21 +405,20 @@
         <div class="panel blue" id="panel1">
             <h3 id="title1" style="color: #4da6ff;">Corpo Blu</h3>
             <div class="control-group">
-                <label>Massa: <span id="m1-val">500</span></label>
+                <label><span class="lbl-name">Massa:</span><span class="lbl-val" id="m1-val">500</span></label>
                 <input type="range" id="m1" min="1" max="1000" value="500">
             </div>
-            <!-- NUOVO: Slider Raggio -->
             <div class="control-group">
-                <label>Raggio: <span id="r1-val">Auto</span></label>
+                <label><span class="lbl-name">Raggio:</span><span class="lbl-val" id="r1-val">Auto</span></label>
                 <input type="range" id="r1" min="0" max="100" step="0.5" value="0">
                 <div class="rs-info" id="rs1-info">Rs = <span id="rs1-val">--</span></div>
             </div>
             <div class="control-group">
-                <label>Velocità X: <span id="vx1-val">0.0</span></label>
+                <label><span class="lbl-name">Velocità X:</span><span class="lbl-val" id="vx1-val">0.0</span></label>
                 <input type="range" id="vx1" min="-5" max="5" step="0.1" value="0">
             </div>
             <div class="control-group">
-                <label>Velocità Y: <span id="vy1-val">0.0</span></label>
+                <label><span class="lbl-name">Velocità Y:</span><span class="lbl-val" id="vy1-val">0.0</span></label>
                 <input type="range" id="vy1" min="-5" max="5" step="0.1" value="0">
             </div>
             <button class="brake-btn blue" id="brake1btn" onclick="brake(1)">FRENA</button>
@@ -270,29 +428,48 @@
         <div class="panel yellow" id="panel2">
             <h3 id="title2" style="color: #ffdd33;">Corpo Giallo</h3>
             <div class="control-group">
-                <label>Massa: <span id="m2-val">500</span></label>
+                <label><span class="lbl-name">Massa:</span><span class="lbl-val" id="m2-val">500</span></label>
                 <input type="range" id="m2" min="1" max="1000" value="500">
             </div>
-            <!-- NUOVO: Slider Raggio -->
             <div class="control-group">
-                <label>Raggio: <span id="r2-val">Auto</span></label>
+                <label><span class="lbl-name">Raggio:</span><span class="lbl-val" id="r2-val">Auto</span></label>
                 <input type="range" id="r2" min="0" max="100" step="0.5" value="0">
                 <div class="rs-info" id="rs2-info">Rs = <span id="rs2-val">--</span></div>
             </div>
             <div class="control-group">
-                <label>Velocità X: <span id="vx2-val">0.0</span></label>
+                <label><span class="lbl-name">Velocità X:</span><span class="lbl-val" id="vx2-val">0.0</span></label>
                 <input type="range" id="vx2" min="-5" max="5" step="0.1" value="0">
             </div>
             <div class="control-group">
-                <label>Velocità Y: <span id="vy2-val">0.0</span></label>
+                <label><span class="lbl-name">Velocità Y:</span><span class="lbl-val" id="vy2-val">0.0</span></label>
                 <input type="range" id="vy2" min="-5" max="5" step="0.1" value="0">
             </div>
             <button class="brake-btn yellow" id="brake2btn" onclick="brake(2)">FRENA</button>
         </div>
+
+        <!-- EXTRA BODIES PANELS (dynamically added here) -->
+        <div id="extra-panels"></div>
     </div>
 
     <div id="canvas-container">
         <canvas id="simCanvas"></canvas>
+    </div>
+
+    <!-- ADD PLANETS MODAL -->
+    <div id="addPlanetsModal">
+        <div class="modal-box">
+            <h2>➕ Aggiungi Pianeti</h2>
+            <div id="planetCountRow">
+                <label for="planetCountInput">Numero di pianeti:</label>
+                <input type="number" id="planetCountInput" min="1" max="20" value="1">
+                <button id="updatePlanetsBtn" onclick="updatePlanetEntries()">Aggiorna</button>
+            </div>
+            <div id="planetsList"></div>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm" onclick="confirmAddPlanets()">AGGIUNGI</button>
+                <button class="modal-btn cancel" onclick="closeAddPlanetsModal()">ANNULLA</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -331,30 +508,44 @@
         let currentRefFrame = 'fixed'; 
 
         // ---- SCHWARZSCHILD CONSTANT ----
-        // In our simulation units, Rs = K_SCHWARZ * mass
-        // We pick K_SCHWARZ so that at mass=1000 (max slider), Rs is a meaningful fraction of the auto-radius
-        // Auto radius at mass=1000: getRadiusAuto(1000) = (2 + sqrt(1000)*0.825)*0.5 ≈ 14.05
-        // We want Rs(1000) ≈ 14 so K_SCHWARZ = 14/1000 = 0.014
         const K_SCHWARZ = 0.014;
 
-        let bodies = {
-            1: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#0077ff', lightColor: '#88ccff', trail: [], customRadius: 0, isBlackHole: false },
-            2: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#ffcc00', lightColor: '#ffffcc', trail: [], customRadius: 0, isBlackHole: false }
-        };
+        // ---- BODIES MAP: id -> body object ----
+        // ids 1 and 2 are the original blue/yellow bodies
+        // ids 3+ are extra bodies added dynamically
+        let bodies = {};
+        let nextBodyId = 3;
 
-        let interactingSliders = { vx1: false, vy1: false, vx2: false, vy2: false };
+        // Extra colors palette for new planets
+        const EXTRA_COLORS = [
+            '#ff4444', '#44ff88', '#ff8800', '#00ccff', '#ff44cc',
+            '#88ff00', '#cc00ff', '#ffff00', '#00ffcc', '#ff6600'
+        ];
+        let extraColorIndex = 0;
+
+        // ---- INTERACTION SLIDERS FLAGS ----
+        let interactingSliders = {};
 
         // ---- BLACK HOLE ANIMATION STATE ----
-        let bhPulse = 0; // phase for accretion disk animation
+        let bhPulse = 0;
 
         // ---- ABSORPTION EVENT STATE ----
-        let absorptionBurst = null; // { x, y, timer, maxTimer, bhId, absorbedColor }
+        let absorptionBurst = null;
         let absorptionParticles = [];
 
         // ---- SOLO BLACK HOLE STATE ----
-        // After absorption, the surviving BH grows alone until it fills the screen
-        let soloBlackHoleId = null; // null or 1 or 2
-        let soloGrowPhase = 0;     // 0 = growing, 1 = screen-fill flash, then reset
+        let soloBlackHoleId = null;
+        let soloGrowPhase = 0;
+
+        // ---- INIT BODIES ----
+        function initBodies() {
+            bodies = {
+                1: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#0077ff', lightColor: '#88ccff', trail: [], customRadius: 0, isBlackHole: false, isExtra: false },
+                2: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#ffcc00', lightColor: '#ffffcc', trail: [], customRadius: 0, isBlackHole: false, isExtra: false }
+            };
+            nextBodyId = 3;
+            extraColorIndex = 0;
+        }
 
         function initStars() {
             stars = [];
@@ -377,6 +568,34 @@
         }
         window.addEventListener('resize', resizeCanvas);
 
+        function getBodyIds() {
+            return Object.keys(bodies).map(Number);
+        }
+
+        function getTotalMass() {
+            return getBodyIds().reduce((s, id) => s + bodies[id].m, 0);
+        }
+
+        function getCoM() {
+            let totalM = getTotalMass();
+            let cx = 0, cy = 0;
+            getBodyIds().forEach(id => {
+                cx += bodies[id].x * bodies[id].m;
+                cy += bodies[id].y * bodies[id].m;
+            });
+            return { x: cx / totalM, y: cy / totalM };
+        }
+
+        function getCoMVelocity() {
+            let totalM = getTotalMass();
+            let vx = 0, vy = 0;
+            getBodyIds().forEach(id => {
+                vx += bodies[id].vx * bodies[id].m;
+                vy += bodies[id].vy * bodies[id].m;
+            });
+            return { vx: vx / totalM, vy: vy / totalM };
+        }
+
         function centerCoM() {
             let cx = canvas.width / 2;
             let cy = canvas.height / 2;
@@ -391,29 +610,31 @@
             bodies[2].x = cx + d * (m1 / totalM);
             bodies[2].y = cy;
 
-            bodies[1].trail = [];
-            bodies[2].trail = [];
+            // Place extra bodies in a ring around the center
+            let extraIds = getBodyIds().filter(id => id > 2);
+            extraIds.forEach((id, i) => {
+                let angle = (i / extraIds.length) * Math.PI * 2;
+                let dist = d * 0.6;
+                bodies[id].x = cx + Math.cos(angle) * dist;
+                bodies[id].y = cy + Math.sin(angle) * dist;
+            });
+
+            getBodyIds().forEach(id => { bodies[id].trail = []; });
             comTrail = [];
         }
 
         function recenterSystem() {
-            let p1 = bodies[1], p2 = bodies[2];
-            let comX = (p1.x * p1.m + p2.x * p2.m) / (p1.m + p2.m);
-            let comY = (p1.y * p1.m + p2.y * p2.m) / (p1.m + p2.m);
-            
+            let com = getCoM();
             let targetX = canvas.width / 2;
             let targetY = canvas.height / 2;
-            
-            let dx = targetX - comX;
-            let dy = targetY - comY;
+            let dx = targetX - com.x;
+            let dy = targetY - com.y;
 
-            p1.x += dx;
-            p1.y += dy;
-            p2.x += dx;
-            p2.y += dy;
-
-            p1.trail = [];
-            p2.trail = [];
+            getBodyIds().forEach(id => {
+                bodies[id].x += dx;
+                bodies[id].y += dy;
+                bodies[id].trail = [];
+            });
             comTrail = [];
             gravWaves = []; 
             camPanX = 0;
@@ -425,13 +646,13 @@
             let rawX = clientX - rect.left;
             let rawY = clientY - rect.top;
 
+            let com = getCoM();
             let viewTargetX = canvas.width / 2;
             let viewTargetY = canvas.height / 2;
 
             if (currentRefFrame === 'com') {
-                let p1 = bodies[1], p2 = bodies[2];
-                viewTargetX = (p1.x * p1.m + p2.x * p2.m) / (p1.m + p2.m);
-                viewTargetY = (p1.y * p1.m + p2.y * p2.m) / (p1.m + p2.m);
+                viewTargetX = com.x;
+                viewTargetY = com.y;
             }
 
             return {
@@ -450,7 +671,6 @@
             if (e.touches) {
                 let currentTime = new Date().getTime();
                 let tapLength = currentTime - lastTapTime;
-                
                 if (tapLength > 300 || e.touches.length > 1) {
                     if (e.cancelable) e.preventDefault(); 
                 }
@@ -473,13 +693,13 @@
             let pos = getPointerPos(clientX, clientY);
             let margin = 15 / cameraScale; 
             
-            let r1 = getRadius(bodies[1]);
-            if (Math.hypot(bodies[1].x - pos.x, bodies[1].y - pos.y) <= r1 + margin) {
-                draggedBody = 1; return;
-            }
-            let r2 = getRadius(bodies[2]);
-            if (Math.hypot(bodies[2].x - pos.x, bodies[2].y - pos.y) <= r2 + margin) {
-                draggedBody = 2; return;
+            let ids = getBodyIds();
+            for (let id of ids) {
+                let r = getRadius(bodies[id]);
+                if (Math.hypot(bodies[id].x - pos.x, bodies[id].y - pos.y) <= r + margin) {
+                    draggedBody = id;
+                    return;
+                }
             }
 
             isPanning = true;
@@ -513,7 +733,6 @@
             let pos = getPointerPos(clientX, clientY);
             bodies[draggedBody].x = pos.x;
             bodies[draggedBody].y = pos.y;
-            
             bodies[draggedBody].trail = []; 
             comTrail = [];
             updateUI(); 
@@ -568,9 +787,7 @@
             if (targetCheckboxLabel) {
                 e.preventDefault();
                 let cb = targetCheckboxLabel.querySelector('input[type="checkbox"]');
-                if (cb) {
-                    cb.checked = !cb.checked; 
-                }
+                if (cb) cb.checked = !cb.checked; 
                 return;
             }
 
@@ -580,7 +797,6 @@
             if(e.changedTouches.length > 0) {
                 let dx = e.changedTouches[0].clientX - controlsStartX;
                 let dy = e.changedTouches[0].clientY - controlsStartY;
-                
                 if (Math.abs(dx) < 10 && Math.abs(dy) < 10) {
                     let currentTime = new Date().getTime();
                     let tapLength = currentTime - lastTapTime;
@@ -625,6 +841,12 @@
             document.getElementById('startBtn').innerText = "AVVIA";
             document.getElementById('startBtn').style.backgroundColor = "#4caf50";
             
+            // Remove extra panels
+            document.getElementById('extra-panels').innerHTML = '';
+            interactingSliders = {};
+
+            initBodies();
+
             bodies[1].vx = 0; bodies[1].vy = 0; bodies[1].m = 500; bodies[1].customRadius = 0; bodies[1].isBlackHole = false;
             bodies[2].vx = 0; bodies[2].vy = 0; bodies[2].m = 500; bodies[2].customRadius = 0; bodies[2].isBlackHole = false;
 
@@ -632,6 +854,10 @@
             document.getElementById('m2').value = 500; document.getElementById('m2-val').innerText = "500";
             document.getElementById('r1').value = 0; document.getElementById('r1-val').innerText = "Auto";
             document.getElementById('r2').value = 0; document.getElementById('r2-val').innerText = "Auto";
+            document.getElementById('vx1').value = 0; document.getElementById('vx1-val').innerText = "0.0";
+            document.getElementById('vy1').value = 0; document.getElementById('vy1-val').innerText = "0.0";
+            document.getElementById('vx2').value = 0; document.getElementById('vx2-val').innerText = "0.0";
+            document.getElementById('vy2').value = 0; document.getElementById('vy2-val').innerText = "0.0";
             document.getElementById('trailLen').value = 500; document.getElementById('trailLen-val').innerText = "500";
             document.getElementById('showTrails').checked = true;
             
@@ -656,7 +882,6 @@
             soloBlackHoleId = null;
             soloGrowPhase = 0;
             
-            // Reset panel styles
             updatePanelStyle(1);
             updatePanelStyle(2);
             updateSchwarzschildInfo(1);
@@ -671,70 +896,78 @@
             return K_SCHWARZ * mass;
         }
 
-        // ---- GET EFFECTIVE RADIUS ----
-        // Returns the visual/collision radius for a body
         function getRadiusAuto(mass) {
             return (2 + Math.sqrt(mass) * 0.825) * 0.5;
         }
 
         function getRadius(body) {
-            if (body.customRadius > 0) {
-                return body.customRadius;
-            }
+            if (body.customRadius > 0) return body.customRadius;
             return getRadiusAuto(body.m);
         }
 
-        // ---- CHECK IF BODY IS BLACK HOLE ----
-        // A body is a black hole if its physical radius <= Schwarzschild radius
         function checkBlackHole(body) {
             let rs = getSchwarzschildRadius(body.m);
             let r = getRadius(body);
             return r <= rs;
         }
 
-        // ---- UPDATE PANEL STYLE FOR BLACK HOLE ----
+        // ---- UPDATE PANEL STYLE ----
         function updatePanelStyle(id) {
             let body = bodies[id];
+            if (!body) return;
             let panel = document.getElementById('panel' + id);
             let title = document.getElementById('title' + id);
             let brakeBtn = document.getElementById('brake' + id + 'btn');
+            if (!panel || !title || !brakeBtn) return;
             let isBH = body.isBlackHole;
 
             if (isBH) {
-                panel.className = 'panel blackhole' + id;
-                title.innerHTML = 'Corpo ' + (id === 1 ? 'Blu' : 'Giallo') + ' <span class="bh-badge">⚫ BUCO NERO</span>';
+                panel.className = 'panel blackhole';
+                let name = id === 1 ? 'Blu' : id === 2 ? 'Giallo' : ('Extra ' + (id - 2));
+                title.innerHTML = 'Corpo ' + name + ' <span class="bh-badge">⚫ BUCO NERO</span>';
                 title.style.color = '#cc88ff';
                 brakeBtn.className = 'brake-btn bh';
             } else {
-                panel.className = 'panel ' + (id === 1 ? 'blue' : 'yellow');
-                title.innerHTML = 'Corpo ' + (id === 1 ? 'Blu' : 'Giallo');
-                title.style.color = id === 1 ? '#4da6ff' : '#ffdd33';
-                brakeBtn.className = 'brake-btn ' + (id === 1 ? 'blue' : 'yellow');
+                if (id === 1) {
+                    panel.className = 'panel blue';
+                    title.innerHTML = 'Corpo Blu';
+                    title.style.color = '#4da6ff';
+                    brakeBtn.className = 'brake-btn blue';
+                } else if (id === 2) {
+                    panel.className = 'panel yellow';
+                    title.innerHTML = 'Corpo Giallo';
+                    title.style.color = '#ffdd33';
+                    brakeBtn.className = 'brake-btn yellow';
+                } else {
+                    panel.className = 'panel extra';
+                    title.innerHTML = 'Pianeta ' + (id - 2);
+                    title.style.color = body.lightColor || '#aaa';
+                    brakeBtn.className = 'brake-btn extra';
+                }
             }
         }
 
-        // ---- UPDATE SCHWARZSCHILD INFO ----
         function updateSchwarzschildInfo(id) {
             let body = bodies[id];
+            if (!body) return;
             let rs = getSchwarzschildRadius(body.m);
-            let r = getRadius(body);
             let rsInfoEl = document.getElementById('rs' + id + '-info');
             let rsValEl = document.getElementById('rs' + id + '-val');
+            if (!rsInfoEl || !rsValEl) return;
 
             rsValEl.innerText = rs.toFixed(2);
 
             if (body.isBlackHole) {
                 rsInfoEl.className = 'rs-info active';
-                rsInfoEl.title = 'Raggio di Schwarzschild raggiunto! Buco nero attivo.';
             } else {
                 rsInfoEl.className = 'rs-info';
-                rsInfoEl.title = '';
             }
         }
 
         function setupSlider(id, updateFunc, flagId, suffix="") {
             const el = document.getElementById(id);
             const valEl = document.getElementById(id + '-val');
+            if (!el) return;
             
             el.addEventListener('input', (e) => {
                 let val = parseFloat(e.target.value);
@@ -743,6 +976,7 @@
             });
             
             if(flagId) {
+                interactingSliders[flagId] = false;
                 el.addEventListener('mousedown', () => interactingSliders[flagId] = true);
                 el.addEventListener('touchstart', () => interactingSliders[flagId] = true, {passive: true});
                 window.addEventListener('mouseup', () => interactingSliders[flagId] = false);
@@ -752,7 +986,6 @@
 
         setupSlider('m1', (val) => { 
             bodies[1].m = val;
-            // Recheck black hole status when mass changes
             bodies[1].isBlackHole = checkBlackHole(bodies[1]);
             updatePanelStyle(1);
             updateSchwarzschildInfo(1);
@@ -769,33 +1002,25 @@
         setupSlider('vy2', (val) => bodies[2].vy = val, 'vy2');
 
         // ---- RADIUS SLIDERS ----
-        document.getElementById('r1').addEventListener('input', (e) => {
-            let val = parseFloat(e.target.value);
-            if (val === 0) {
-                bodies[1].customRadius = 0;
-                document.getElementById('r1-val').innerText = 'Auto';
-            } else {
-                bodies[1].customRadius = val;
-                document.getElementById('r1-val').innerText = val.toFixed(1);
-            }
-            bodies[1].isBlackHole = checkBlackHole(bodies[1]);
-            updatePanelStyle(1);
-            updateSchwarzschildInfo(1);
-        });
-
-        document.getElementById('r2').addEventListener('input', (e) => {
-            let val = parseFloat(e.target.value);
-            if (val === 0) {
-                bodies[2].customRadius = 0;
-                document.getElementById('r2-val').innerText = 'Auto';
-            } else {
-                bodies[2].customRadius = val;
-                document.getElementById('r2-val').innerText = val.toFixed(1);
-            }
-            bodies[2].isBlackHole = checkBlackHole(bodies[2]);
-            updatePanelStyle(2);
-            updateSchwarzschildInfo(2);
-        });
+        function setupRadiusSlider(id) {
+            let el = document.getElementById('r' + id);
+            if (!el) return;
+            el.addEventListener('input', (e) => {
+                let val = parseFloat(e.target.value);
+                if (val === 0) {
+                    bodies[id].customRadius = 0;
+                    document.getElementById('r' + id + '-val').innerText = 'Auto';
+                } else {
+                    bodies[id].customRadius = val;
+                    document.getElementById('r' + id + '-val').innerText = val.toFixed(1);
+                }
+                bodies[id].isBlackHole = checkBlackHole(bodies[id]);
+                updatePanelStyle(id);
+                updateSchwarzschildInfo(id);
+            });
+        }
+        setupRadiusSlider(1);
+        setupRadiusSlider(2);
 
         document.getElementById('trailLen').addEventListener('input', (e) => { document.getElementById('trailLen-val').innerText = e.target.value; });
         
@@ -806,18 +1031,34 @@
         function resetTime() { document.getElementById('timeScale').value = 1.0; document.getElementById('timeScale-val').innerText = "1.0X"; }
 
         function brake(bodyId) {
+            if (!bodies[bodyId]) return;
             bodies[bodyId].vx = 0;
             bodies[bodyId].vy = 0;
             updateUI();
         }
 
         function updateUI() {
-            if(!interactingSliders.vx1) { document.getElementById('vx1').value = bodies[1].vx; document.getElementById('vx1-val').innerText = bodies[1].vx.toFixed(1); }
-            if(!interactingSliders.vy1) { document.getElementById('vy1').value = bodies[1].vy; document.getElementById('vy1-val').innerText = bodies[1].vy.toFixed(1); }
-            if(!interactingSliders.vx2) { document.getElementById('vx2').value = bodies[2].vx; document.getElementById('vx2-val').innerText = bodies[2].vx.toFixed(1); }
-            if(!interactingSliders.vy2) { document.getElementById('vy2').value = bodies[2].vy; document.getElementById('vy2-val').innerText = bodies[2].vy.toFixed(1); }
+            let ids = getBodyIds();
+            ids.forEach(id => {
+                let b = bodies[id];
+                let vxKey = 'vx' + id;
+                let vyKey = 'vy' + id;
+                if (!interactingSliders[vxKey]) {
+                    let el = document.getElementById('vx' + id);
+                    let valEl = document.getElementById('vx' + id + '-val');
+                    if (el) el.value = Math.max(-5, Math.min(5, b.vx));
+                    if (valEl) valEl.innerText = b.vx.toFixed(1);
+                }
+                if (!interactingSliders[vyKey]) {
+                    let el = document.getElementById('vy' + id);
+                    let valEl = document.getElementById('vy' + id + '-val');
+                    if (el) el.value = Math.max(-5, Math.min(5, b.vy));
+                    if (valEl) valEl.innerText = b.vy.toFixed(1);
+                }
+            });
         }
 
+        // ---- N-BODY PHYSICS ----
         function updatePhysics() {
             if (!isRunning) return;
             let timeScaleVal = parseFloat(document.getElementById('timeScale').value);
@@ -849,14 +1090,11 @@
                 }
             }
 
-            // ---- SOLO BLACK HOLE: grow until it fills the screen, then reset ----
+            // ---- SOLO BLACK HOLE MODE ----
             if (soloBlackHoleId !== null) {
                 let bh = bodies[soloBlackHoleId];
-
-                // Keep BH pulse animation running
                 bhPulse += 0.04 * Math.abs(timeScaleVal);
 
-                // Move BH toward screen center smoothly
                 let targetX = canvas.width / 2;
                 let targetY = canvas.height / 2;
                 bh.x += (targetX - bh.x) * 0.015;
@@ -864,105 +1102,117 @@
                 bh.vx *= 0.97;
                 bh.vy *= 0.97;
 
-                // Grow radius each frame (accelerating growth)
                 let currentR = getRadius(bh);
                 let screenDiag = Math.sqrt(canvas.width * canvas.width + canvas.height * canvas.height) / 2;
-                let growSpeed = 0.08 + (currentR / screenDiag) * 1.5; // faster as it grows
+                let growSpeed = 0.08 + (currentR / screenDiag) * 1.5;
                 bh.customRadius = currentR + growSpeed * Math.abs(timeScaleVal);
 
-                // Update slider UI to reflect growth
                 let rSlider = document.getElementById('r' + soloBlackHoleId);
                 let rVal = document.getElementById('r' + soloBlackHoleId + '-val');
                 if (rSlider) {
                     let sliderMax = parseFloat(rSlider.max);
                     rSlider.value = Math.min(bh.customRadius, sliderMax);
-                    rVal.innerText = bh.customRadius.toFixed(1);
+                    if (rVal) rVal.innerText = bh.customRadius.toFixed(1);
                 }
 
-                // When BH radius covers the screen diagonal → flash and reset
                 if (bh.customRadius >= screenDiag * 1.05) {
-                    soloGrowPhase = 1; // trigger black flash
+                    soloGrowPhase = 1;
                     setTimeout(() => resetSimulation(), 600);
-                    soloBlackHoleId = null; // prevent re-triggering
+                    soloBlackHoleId = null;
                 }
-                return; // skip normal physics while in solo mode
+                return;
             }
 
             let subSteps = 500; 
             let dt = timeScaleVal / subSteps;
             let G = BASE_G_VALUE * parseFloat(document.getElementById('gScale').value);
             let energyLossRate = parseFloat(document.getElementById('energyLoss').value) * 0.000125; 
-            let p1 = bodies[1], p2 = bodies[2];
 
-            for(let i=0; i<subSteps; i++) {
-                let dx = p2.x - p1.x, dy = p2.y - p1.y; 
-                let dist = Math.sqrt(dx*dx + dy*dy);
+            let ids = getBodyIds();
 
-                if (dist <= (getRadius(p1) + getRadius(p2))) {
-                    // If one is a black hole, absorb; otherwise explode
-                    if (p1.isBlackHole && !p2.isBlackHole) {
-                        triggerAbsorption(1, 2); return;
-                    } else if (p2.isBlackHole && !p1.isBlackHole) {
-                        triggerAbsorption(2, 1); return;
-                    } else if (p1.isBlackHole && p2.isBlackHole) {
-                        // Both black holes: bigger absorbs smaller
-                        if (getRadius(p1) >= getRadius(p2)) {
-                            triggerAbsorption(1, 2);
-                        } else {
-                            triggerAbsorption(2, 1);
+            for (let step = 0; step < subSteps; step++) {
+                // Check all pairs for collision
+                let collisionHandled = false;
+                for (let i = 0; i < ids.length && !collisionHandled; i++) {
+                    for (let j = i + 1; j < ids.length && !collisionHandled; j++) {
+                        let idA = ids[i], idB = ids[j];
+                        let pA = bodies[idA], pB = bodies[idB];
+                        let dx = pB.x - pA.x, dy = pB.y - pA.y;
+                        let dist = Math.sqrt(dx*dx + dy*dy);
+
+                        if (dist <= (getRadius(pA) + getRadius(pB))) {
+                            if (pA.isBlackHole && !pB.isBlackHole) {
+                                triggerAbsorption(idA, idB); collisionHandled = true;
+                            } else if (pB.isBlackHole && !pA.isBlackHole) {
+                                triggerAbsorption(idB, idA); collisionHandled = true;
+                            } else if (pA.isBlackHole && pB.isBlackHole) {
+                                if (getRadius(pA) >= getRadius(pB)) {
+                                    triggerAbsorption(idA, idB);
+                                } else {
+                                    triggerAbsorption(idB, idA);
+                                }
+                                collisionHandled = true;
+                            } else {
+                                triggerExplosion(pA, pB); collisionHandled = true;
+                            }
                         }
-                        return;
-                    } else {
-                        triggerExplosion(p1, p2); return;
+                    }
+                }
+                if (collisionHandled) return;
+
+                // N-body gravitational forces
+                // Accumulate accelerations
+                let ax = {}, ay = {};
+                ids.forEach(id => { ax[id] = 0; ay[id] = 0; });
+
+                for (let i = 0; i < ids.length; i++) {
+                    for (let j = i + 1; j < ids.length; j++) {
+                        let idA = ids[i], idB = ids[j];
+                        let pA = bodies[idA], pB = bodies[idB];
+                        let dx = pB.x - pA.x, dy = pB.y - pA.y;
+                        let dist = Math.max(Math.sqrt(dx*dx + dy*dy), 5);
+                        let force = (G * pA.m * pB.m) / (dist * dist);
+                        let fx = force * (dx / dist);
+                        let fy = force * (dy / dist);
+
+                        ax[idA] += fx / pA.m;
+                        ay[idA] -= fy / pA.m;
+                        ax[idB] -= fx / pB.m;
+                        ay[idB] += fy / pB.m;
                     }
                 }
 
-                let force = (G * p1.m * p2.m) / (Math.max(dist, 5) * Math.max(dist, 5));
-                let fx = force * (dx / Math.max(dist, 5)), fy = force * (dy / Math.max(dist, 5));
-
-                if (draggedBody !== 1) {
-                    p1.vx += (fx / p1.m) * dt; 
-                    p1.vy -= (fy / p1.m) * dt; 
-                    p1.vx -= p1.vx * energyLossRate * dt;
-                    p1.vy -= p1.vy * energyLossRate * dt;
-                    p1.x += p1.vx * dt; 
-                    p1.y -= p1.vy * dt; 
-                }
-                if (draggedBody !== 2) {
-                    p2.vx -= (fx / p2.m) * dt; 
-                    p2.vy += (fy / p2.m) * dt; 
-                    p2.vx -= p2.vx * energyLossRate * dt;
-                    p2.vy -= p2.vy * energyLossRate * dt;
-                    p2.x += p2.vx * dt; 
-                    p2.y -= p2.vy * dt; 
-                }
+                ids.forEach(id => {
+                    if (draggedBody === id) return;
+                    let b = bodies[id];
+                    b.vx += ax[id] * dt;
+                    b.vy += ay[id] * dt;
+                    b.vx -= b.vx * energyLossRate * dt;
+                    b.vy -= b.vy * energyLossRate * dt;
+                    b.x += b.vx * dt;
+                    b.y -= b.vy * dt;
+                });
             }
 
-            let comX = (p1.x * p1.m + p2.x * p2.m) / (p1.m + p2.m);
-            let comY = (p1.y * p1.m + p2.y * p2.m) / (p1.m + p2.m);
+            let com = getCoM();
+            let comX = com.x, comY = com.y;
 
+            // Gravitational waves (only for 2-body original pair)
             let lossVal = parseFloat(document.getElementById('energyLoss').value);
-            if (lossVal > 0 && Math.abs(timeScaleVal) > 0) {
+            if (lossVal > 0 && Math.abs(timeScaleVal) > 0 && bodies[1] && bodies[2]) {
+                let p1 = bodies[1], p2 = bodies[2];
                 let dx = p2.x - p1.x, dy = p2.y - p1.y;
                 let dist = Math.max(Math.sqrt(dx*dx + dy*dy), 5);
-                
                 let omega = Math.sqrt(G * (p1.m + p2.m) / (dist * dist * dist));
-                
                 let freqMultiplier = 5 + (800 / dist);
                 wavePhase += omega * Math.abs(timeScaleVal) * freqMultiplier; 
-                
                 if (wavePhase >= Math.PI * 2) {
                     wavePhase %= (Math.PI * 2);
                     let massFactor = (p1.m * p2.m) / 250000; 
-                    
                     gravWaves.push({
-                        x: comX,
-                        y: comY,
-                        cx: comX, 
-                        cy: comY,
+                        x: comX, y: comY, cx: comX, cy: comY,
                         r: getRadius(p1) + getRadius(p2), 
-                        speed: 4,
-                        life: 1.0,
+                        speed: 4, life: 1.0,
                         intensity: Math.min((lossVal / 50 + 0.3) * massFactor, 1.0) 
                     });
                 }
@@ -976,20 +1226,19 @@
 
             let trailLimit = parseInt(document.getElementById('trailLen').value);
             if (document.getElementById('showTrails').checked && trailLimit > 0) {
-                if (draggedBody !== 1) p1.trail.push({x: p1.x, y: p1.y, cx: comX, cy: comY});
-                if (draggedBody !== 2) p2.trail.push({x: p2.x, y: p2.y, cx: comX, cy: comY});
+                ids.forEach(id => {
+                    if (draggedBody !== id) {
+                        bodies[id].trail.push({x: bodies[id].x, y: bodies[id].y, cx: comX, cy: comY});
+                        while(bodies[id].trail.length > trailLimit) bodies[id].trail.shift();
+                    }
+                });
                 comTrail.push({x: comX, y: comY, cx: comX, cy: comY}); 
-
-                while(p1.trail.length > trailLimit) p1.trail.shift();
-                while(p2.trail.length > trailLimit) p2.trail.shift();
                 while(comTrail.length > trailLimit) comTrail.shift();
             } else { 
-                p1.trail = []; 
-                p2.trail = []; 
+                ids.forEach(id => { bodies[id].trail = []; });
                 comTrail = []; 
             }
 
-            // Advance black hole pulse animation
             bhPulse += 0.04 * Math.abs(timeScaleVal);
         }
 
@@ -1024,56 +1273,44 @@
             }
         }
 
-        // ---- TRIGGER ABSORPTION: bhId absorbs absorbedId ----
         function triggerAbsorption(bhId, absorbedId) {
             let bh = bodies[bhId];
             let absorbed = bodies[absorbedId];
+            if (!bh || !absorbed) return;
 
-            // Conservation of momentum: BH gets combined momentum
             let totalM = bh.m + absorbed.m;
             bh.vx = (bh.vx * bh.m + absorbed.vx * absorbed.m) / totalM;
             bh.vy = (bh.vy * bh.m + absorbed.vy * absorbed.m) / totalM;
 
-            // BH grows: radius increases by a fraction of absorbed body's radius
             let absorbedR = getRadius(absorbed);
-            let growAmount = absorbedR * 0.35; // modest growth
+            let growAmount = absorbedR * 0.35;
             let currentR = getRadius(bh);
             let newR = currentR + growAmount;
             bh.customRadius = newR;
-            // Update slider UI
+
             let rSlider = document.getElementById('r' + bhId);
             let rVal = document.getElementById('r' + bhId + '-val');
-            rSlider.value = newR;
-            rVal.innerText = newR.toFixed(1);
+            if (rSlider) { rSlider.value = newR; if (rVal) rVal.innerText = newR.toFixed(1); }
 
-            // BH mass increases slightly (absorbed mass)
             bh.m = Math.min(bh.m + absorbed.m * 0.15, 1000);
             let mSlider = document.getElementById('m' + bhId);
             let mVal = document.getElementById('m' + bhId + '-val');
-            mSlider.value = bh.m;
-            mVal.innerText = Math.round(bh.m);
+            if (mSlider) { mSlider.value = bh.m; if (mVal) mVal.innerText = Math.round(bh.m); }
 
-            // Re-check black hole status (should still be BH)
             bh.isBlackHole = checkBlackHole(bh);
             updatePanelStyle(bhId);
             updateSchwarzschildInfo(bhId);
 
-            // Absorption burst visual
             let burstX = absorbed.x;
             let burstY = absorbed.y;
             absorptionBurst = {
-                x: burstX,
-                y: burstY,
-                timer: 80,
-                maxTimer: 80,
-                bhId: bhId,
-                absorbedColor: absorbed.lightColor
+                x: burstX, y: burstY,
+                timer: 80, maxTimer: 80,
+                bhId: bhId, absorbedColor: absorbed.lightColor
             };
 
-            // Spawn energy release particles (jets + ring)
             absorptionParticles = [];
             let colors = ['#ffffff', '#cc88ff', '#aa44ff', '#ff88ff', absorbed.lightColor, '#ffddff'];
-            // Radial burst
             for (let i = 0; i < 80; i++) {
                 let angle = Math.random() * Math.PI * 2;
                 let speed = Math.random() * 18 + 3;
@@ -1083,57 +1320,56 @@
                     vx: bh.vx + Math.cos(angle) * speed,
                     vy: bh.vy - Math.sin(angle) * speed,
                     color: colors[Math.floor(Math.random() * colors.length)],
-                    life: 1.0,
-                    decay: Math.random() * 0.02 + 0.008,
+                    life: 1.0, decay: Math.random() * 0.02 + 0.008,
                     size: Math.random() * 3.5 + 0.8
                 });
             }
-            // Relativistic jets (two narrow beams perpendicular to orbital plane)
             for (let i = 0; i < 30; i++) {
                 let jetDir = (i < 15) ? 1 : -1;
                 let spread = (Math.random() - 0.5) * 0.4;
                 let speed = Math.random() * 30 + 15;
                 absorptionParticles.push({
-                    x: burstX,
-                    y: burstY,
+                    x: burstX, y: burstY,
                     vx: bh.vx + Math.cos(Math.PI / 2 + spread) * speed * jetDir,
                     vy: bh.vy - Math.sin(Math.PI / 2 + spread) * speed * jetDir,
-                    color: '#ffffff',
-                    life: 1.0,
+                    color: '#ffffff', life: 1.0,
                     decay: Math.random() * 0.012 + 0.005,
                     size: Math.random() * 2 + 0.5
                 });
             }
 
-            // Completely hide the absorbed body — move it to infinity, zero mass, zero radius
-            absorbed.x = -999999;
-            absorbed.y = -999999;
-            absorbed.vx = 0;
-            absorbed.vy = 0;
-            absorbed.m = 0.001;
-            absorbed.customRadius = 0.001; // effectively invisible
-            absorbed.isBlackHole = false;
-            absorbed.trail = [];
-            comTrail = [];
-            gravWaves = [];
+            // Remove absorbed body from simulation
+            if (absorbedId > 2) {
+                // Extra body: remove panel and delete from bodies
+                let panel = document.getElementById('panel' + absorbedId);
+                if (panel) panel.remove();
+                delete bodies[absorbedId];
+            } else {
+                // Original body: hide it
+                absorbed.x = -999999; absorbed.y = -999999;
+                absorbed.vx = 0; absorbed.vy = 0;
+                absorbed.m = 0.001; absorbed.customRadius = 0.001;
+                absorbed.isBlackHole = false; absorbed.trail = [];
+                comTrail = []; gravWaves = [];
 
-            // Update absorbed body UI
-            let mSlider2 = document.getElementById('m' + absorbedId);
-            let mVal2 = document.getElementById('m' + absorbedId + '-val');
-            mSlider2.value = 1;
-            mVal2.innerText = '1';
-            let rSlider2 = document.getElementById('r' + absorbedId);
-            let rVal2 = document.getElementById('r' + absorbedId + '-val');
-            rSlider2.value = 0;
-            rVal2.innerText = 'Auto';
-            absorbed.customRadius = 0.001;
-            absorbed.isBlackHole = false;
-            updatePanelStyle(absorbedId);
-            updateSchwarzschildInfo(absorbedId);
+                let mSlider2 = document.getElementById('m' + absorbedId);
+                let mVal2 = document.getElementById('m' + absorbedId + '-val');
+                if (mSlider2) { mSlider2.value = 1; if (mVal2) mVal2.innerText = '1'; }
+                let rSlider2 = document.getElementById('r' + absorbedId);
+                let rVal2 = document.getElementById('r' + absorbedId + '-val');
+                if (rSlider2) { rSlider2.value = 0; if (rVal2) rVal2.innerText = 'Auto'; }
+                absorbed.customRadius = 0.001;
+                absorbed.isBlackHole = false;
+                updatePanelStyle(absorbedId);
+                updateSchwarzschildInfo(absorbedId);
+            }
 
-            // Enter solo black hole mode: BH grows alone until it fills the screen
-            soloBlackHoleId = bhId;
-            soloGrowPhase = 0;
+            // Check if only one body remains → solo BH mode
+            let remaining = getBodyIds().filter(id => bodies[id] && bodies[id].m > 1);
+            if (remaining.length === 1 && bodies[remaining[0]].isBlackHole) {
+                soloBlackHoleId = remaining[0];
+                soloGrowPhase = 0;
+            }
         }
 
         function drawStars(camX, camY) {
@@ -1178,6 +1414,13 @@
             }
         }
 
+        function hexToRgb(hex) {
+            let r = parseInt(hex.slice(1,3),16);
+            let g = parseInt(hex.slice(3,5),16);
+            let b = parseInt(hex.slice(5,7),16);
+            return r + ', ' + g + ', ' + b;
+        }
+
         function drawVector(startX, startY, vx, vy, color) {
             let speed = Math.sqrt(vx*vx + vy*vy);
             if(speed > 0.05) { 
@@ -1204,11 +1447,9 @@
             }
         }
 
-        // ---- DRAW BLACK HOLE ----
         function drawBlackHole(x, y, radius, pulse) {
             let r = radius;
 
-            // Outer gravitational lensing glow (large, very faint)
             let lensRadius = r * 3.5;
             let lensGrad = ctx.createRadialGradient(x, y, r * 0.8, x, y, lensRadius);
             lensGrad.addColorStop(0, 'rgba(80, 0, 160, 0.35)');
@@ -1219,7 +1460,6 @@
             ctx.fillStyle = lensGrad;
             ctx.fill();
 
-            // Photon sphere ring (bright ring just outside event horizon)
             let photonR = r * 1.5;
             ctx.beginPath();
             ctx.arc(x, y, photonR, 0, Math.PI * 2);
@@ -1227,15 +1467,13 @@
             ctx.lineWidth = (r * 0.18) / cameraScale;
             ctx.stroke();
 
-            // Accretion disk (ellipse, tilted appearance)
             let diskOuterR = r * 2.8;
             let diskInnerR = r * 1.3;
-            let diskTilt = 0.28; // vertical compression factor
+            let diskTilt = 0.28;
 
             ctx.save();
             ctx.translate(x, y);
 
-            // Draw multiple disk rings with color gradient (hot inner, cooler outer)
             let diskColors = [
                 { r: diskInnerR, color: [255, 255, 200], alpha: 0.7 },
                 { r: diskInnerR * 1.3, color: [255, 180, 60], alpha: 0.55 },
@@ -1255,7 +1493,6 @@
                 ctx.stroke();
             }
 
-            // Rotating bright spot on accretion disk (simulates orbiting hot spot)
             let spotAngle = pulse * 1.8;
             let spotR = diskInnerR * 1.15;
             let spotX = Math.cos(spotAngle) * spotR;
@@ -1267,13 +1504,11 @@
 
             ctx.restore();
 
-            // Event horizon (pure black circle)
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fillStyle = '#000000';
             ctx.fill();
 
-            // Inner glow at event horizon edge
             let edgeGrad = ctx.createRadialGradient(x, y, r * 0.7, x, y, r * 1.05);
             edgeGrad.addColorStop(0, 'rgba(0,0,0,0)');
             edgeGrad.addColorStop(0.8, 'rgba(0,0,0,0)');
@@ -1283,7 +1518,6 @@
             ctx.fillStyle = edgeGrad;
             ctx.fill();
 
-            // Hawking radiation sparkles (tiny dots near event horizon)
             let numSparkles = 6;
             for (let si = 0; si < numSparkles; si++) {
                 let sAngle = (si / numSparkles) * Math.PI * 2 + pulse * 0.5;
@@ -1297,10 +1531,20 @@
             }
         }
 
-        // ---- DRAW NORMAL BODY ----
         function drawNormalBody(body) {
+            let r = getRadius(body);
+            // Glow
+            let grad = ctx.createRadialGradient(body.x, body.y, r * 0.3, body.x, body.y, r * 2.2);
+            grad.addColorStop(0, body.color);
+            grad.addColorStop(0.5, body.color + '88');
+            grad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.beginPath();
-            ctx.arc(body.x, body.y, getRadius(body), 0, Math.PI * 2);
+            ctx.arc(body.x, body.y, r * 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(body.x, body.y, r, 0, Math.PI * 2);
             ctx.fillStyle = body.color;
             ctx.fill();
         }
@@ -1308,17 +1552,14 @@
         function draw() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             
-            let p1 = bodies[1];
-            let p2 = bodies[2];
+            let ids = getBodyIds();
+            let com = getCoM();
+            let comX = com.x, comY = com.y;
+            let comV = getCoMVelocity();
+            let comVx = comV.vx, comVy = comV.vy;
 
             let viewTargetX = canvas.width / 2;
             let viewTargetY = canvas.height / 2;
-
-            let comX = (p1.x * p1.m + p2.x * p2.m) / (p1.m + p2.m);
-            let comY = (p1.y * p1.m + p2.y * p2.m) / (p1.m + p2.m);
-            
-            let comVx = (p1.vx * p1.m + p2.vx * p2.m) / (p1.m + p2.m);
-            let comVy = (p1.vy * p1.m + p2.vy * p2.m) / (p1.m + p2.m);
 
             let isComFrame = currentRefFrame === 'com';
 
@@ -1382,36 +1623,37 @@
 
             if (document.getElementById('showTrails').checked) {
                 drawTrail(comTrail, '255, 0, 0', comX, comY, 1);
-                drawTrail(p1.trail, '0, 119, 255', comX, comY, 2);
-                drawTrail(p2.trail, '255, 204, 0', comX, comY, 2);
+                ids.forEach(id => {
+                    let b = bodies[id];
+                    if (b && b.trail && b.trail.length > 1) {
+                        let rgb = hexToRgb(b.color);
+                        drawTrail(b.trail, rgb, comX, comY, 2);
+                    }
+                });
             }
 
-            // Draw bodies (black hole or normal)
-            // In solo BH mode, only draw the surviving BH (skip the ghost body)
-            let skipId = soloBlackHoleId !== null ? (soloBlackHoleId === 1 ? 2 : 1) : null;
+            // Draw bodies
+            let skipIds = new Set();
+            if (soloBlackHoleId !== null) {
+                ids.forEach(id => { if (id !== soloBlackHoleId) skipIds.add(id); });
+            }
 
-            if (skipId !== 1) {
-                if (p1.isBlackHole) {
-                    drawBlackHole(p1.x, p1.y, getRadius(p1), bhPulse);
+            ids.forEach(id => {
+                if (skipIds.has(id)) return;
+                let b = bodies[id];
+                if (!b || b.m < 0.01) return;
+                if (b.isBlackHole) {
+                    drawBlackHole(b.x, b.y, getRadius(b), bhPulse + (id * 0.7));
                 } else {
-                    drawNormalBody(p1);
+                    drawNormalBody(b);
                 }
-            }
-
-            if (skipId !== 2) {
-                if (p2.isBlackHole) {
-                    drawBlackHole(p2.x, p2.y, getRadius(p2), bhPulse + Math.PI);
-                } else {
-                    drawNormalBody(p2);
-                }
-            }
+            });
 
             // ---- DRAW ABSORPTION BURST ----
             if (absorptionBurst) {
                 let ab = absorptionBurst;
-                let progress = 1 - (ab.timer / ab.maxTimer); // 0 → 1
+                let progress = 1 - (ab.timer / ab.maxTimer);
 
-                // Expanding shockwave ring (purple/white)
                 let shockR = progress * 60;
                 let shockAlpha = Math.max(0, 1 - progress * 1.2);
                 ctx.beginPath();
@@ -1420,7 +1662,6 @@
                 ctx.lineWidth = 4 / cameraScale;
                 ctx.stroke();
 
-                // Second ring (slightly delayed)
                 if (progress > 0.15) {
                     let shockR2 = (progress - 0.15) * 50;
                     let shockAlpha2 = Math.max(0, 1 - (progress - 0.15) * 1.4);
@@ -1431,7 +1672,6 @@
                     ctx.stroke();
                 }
 
-                // Flash at impact point
                 if (progress < 0.25) {
                     let flashAlpha = (0.25 - progress) / 0.25;
                     let flashGrad = ctx.createRadialGradient(ab.x, ab.y, 0, ab.x, ab.y, 20);
@@ -1444,7 +1684,6 @@
                     ctx.fill();
                 }
 
-                // Absorption particles
                 absorptionParticles.forEach(p => {
                     if (p.life > 0) {
                         ctx.globalAlpha = Math.max(0, p.life * 0.9);
@@ -1457,13 +1696,16 @@
                 ctx.globalAlpha = 1.0;
             }
 
-            // In solo BH mode, skip CoM cross and velocity vectors (no second body)
+            // CoM cross and velocity vectors (skip in solo BH mode)
             if (soloBlackHoleId === null) {
                 let refVx = isComFrame ? comVx : 0;
                 let refVy = isComFrame ? comVy : 0;
 
-                drawVector(p1.x, p1.y, p1.vx - refVx, p1.vy - refVy, p1.lightColor);
-                drawVector(p2.x, p2.y, p2.vx - refVx, p2.vy - refVy, p2.lightColor);
+                ids.forEach(id => {
+                    let b = bodies[id];
+                    if (!b || b.m < 0.01) return;
+                    drawVector(b.x, b.y, b.vx - refVx, b.vy - refVy, b.lightColor || b.color);
+                });
 
                 drawVector(comX, comY, comVx, comVy, '#ff0000');
 
@@ -1471,26 +1713,22 @@
                 ctx.beginPath();
                 ctx.strokeStyle = '#ff0000';
                 ctx.lineWidth = 2 / cameraScale;
-
                 ctx.moveTo(comX - crossSize, comY);
                 ctx.lineTo(comX + crossSize, comY);
-
                 ctx.moveTo(comX, comY - crossSize);
                 ctx.lineTo(comX, comY + crossSize);
-
                 ctx.stroke();
             }
 
             ctx.restore();
 
-            // ---- SOLO BH DARKENING OVERLAY (drawn in screen space, outside camera transform) ----
+            // ---- SOLO BH DARKENING OVERLAY ----
             if (soloBlackHoleId !== null || soloGrowPhase === 1) {
                 let bh = soloBlackHoleId !== null ? bodies[soloBlackHoleId] : null;
                 let screenDiag = Math.sqrt(canvas.width * canvas.width + canvas.height * canvas.height) / 2;
                 let bhR = bh ? getRadius(bh) : screenDiag;
                 let fillFraction = Math.min(bhR / screenDiag, 1.0);
 
-                // Dark vignette that grows with the BH
                 let vigAlpha = fillFraction * 0.55;
                 let vigGrad = ctx.createRadialGradient(
                     canvas.width / 2, canvas.height / 2, screenDiag * 0.1,
@@ -1502,7 +1740,6 @@
                 ctx.fillStyle = vigGrad;
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-                // Purple tint overlay as BH dominates
                 if (fillFraction > 0.4) {
                     let purpleAlpha = (fillFraction - 0.4) / 0.6 * 0.25;
                     ctx.fillStyle = `rgba(60, 0, 80, ${purpleAlpha})`;
@@ -1510,7 +1747,6 @@
                 }
             }
 
-            // ---- SCREEN-FILL FLASH when BH swallows everything ----
             if (soloGrowPhase === 1) {
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.95)';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1525,11 +1761,183 @@
             requestAnimationFrame(loop);
         }
 
+        // ============================================================
+        // ---- ADD PLANETS MODAL ----
+        // ============================================================
+
+        function openAddPlanetsModal() {
+            document.getElementById('addPlanetsModal').classList.add('open');
+            updatePlanetEntries();
+        }
+
+        function closeAddPlanetsModal() {
+            document.getElementById('addPlanetsModal').classList.remove('open');
+        }
+
+        function updatePlanetEntries() {
+            let n = parseInt(document.getElementById('planetCountInput').value) || 1;
+            n = Math.max(1, Math.min(20, n));
+            document.getElementById('planetCountInput').value = n;
+
+            let list = document.getElementById('planetsList');
+            // Keep existing entries, add/remove as needed
+            let existing = list.querySelectorAll('.planet-entry');
+            
+            // Remove excess
+            while (list.children.length > n) {
+                list.removeChild(list.lastChild);
+            }
+            // Add missing
+            while (list.children.length < n) {
+                let idx = list.children.length + 1;
+                let color = EXTRA_COLORS[(extraColorIndex + idx - 1) % EXTRA_COLORS.length];
+                list.appendChild(createPlanetEntry(idx, color));
+            }
+        }
+
+        function createPlanetEntry(idx, defaultColor) {
+            let div = document.createElement('div');
+            div.className = 'planet-entry';
+            div.innerHTML = `
+                <h4>Pianeta ${idx}</h4>
+                <div class="modal-row">
+                    <label>Colore</label>
+                    <input type="color" class="pe-color" value="${defaultColor}">
+                </div>
+                <div class="modal-row">
+                    <label>Massa</label>
+                    <input type="range" class="pe-mass" min="1" max="1000" value="100" oninput="this.nextElementSibling.innerText=this.value">
+                    <span class="val-display">100</span>
+                </div>
+                <div class="modal-row">
+                    <label>Raggio</label>
+                    <input type="range" class="pe-radius" min="0" max="100" step="0.5" value="0" oninput="this.nextElementSibling.innerText=this.value==0?'Auto':parseFloat(this.value).toFixed(1)">
+                    <span class="val-display">Auto</span>
+                </div>
+                <div class="modal-row">
+                    <label>Vel. X</label>
+                    <input type="range" class="pe-vx" min="-5" max="5" step="0.1" value="0" oninput="this.nextElementSibling.innerText=parseFloat(this.value).toFixed(1)">
+                    <span class="val-display">0.0</span>
+                </div>
+                <div class="modal-row">
+                    <label>Vel. Y</label>
+                    <input type="range" class="pe-vy" min="-5" max="5" step="0.1" value="0" oninput="this.nextElementSibling.innerText=parseFloat(this.value).toFixed(1)">
+                    <span class="val-display">0.0</span>
+                </div>
+            `;
+            return div;
+        }
+
+        function confirmAddPlanets() {
+            let entries = document.querySelectorAll('#planetsList .planet-entry');
+            entries.forEach((entry) => {
+                let color = entry.querySelector('.pe-color').value;
+                let mass = parseFloat(entry.querySelector('.pe-mass').value);
+                let radiusVal = parseFloat(entry.querySelector('.pe-radius').value);
+                let vx = parseFloat(entry.querySelector('.pe-vx').value);
+                let vy = parseFloat(entry.querySelector('.pe-vy').value);
+
+                // Lighten color for glow
+                let lightColor = lightenColor(color, 0.5);
+
+                let id = nextBodyId++;
+                let angle = Math.random() * Math.PI * 2;
+                let dist = Math.min(canvas.width, canvas.height) * (0.25 + Math.random() * 0.2);
+                let cx = canvas.width / 2;
+                let cy = canvas.height / 2;
+
+                bodies[id] = {
+                    x: cx + Math.cos(angle) * dist,
+                    y: cy + Math.sin(angle) * dist,
+                    vx: vx, vy: vy,
+                    m: mass,
+                    color: color,
+                    lightColor: lightColor,
+                    trail: [],
+                    customRadius: radiusVal,
+                    isBlackHole: false,
+                    isExtra: true
+                };
+                bodies[id].isBlackHole = checkBlackHole(bodies[id]);
+
+                // Create panel
+                addExtraPanel(id, color, mass, radiusVal, vx, vy);
+            });
+
+            closeAddPlanetsModal();
+        }
+
+        function lightenColor(hex, factor) {
+            let r = parseInt(hex.slice(1,3),16);
+            let g = parseInt(hex.slice(3,5),16);
+            let b = parseInt(hex.slice(5,7),16);
+            r = Math.min(255, Math.round(r + (255 - r) * factor));
+            g = Math.min(255, Math.round(g + (255 - g) * factor));
+            b = Math.min(255, Math.round(b + (255 - b) * factor));
+            return '#' + r.toString(16).padStart(2,'0') + g.toString(16).padStart(2,'0') + b.toString(16).padStart(2,'0');
+        }
+
+        function addExtraPanel(id, color, mass, radiusVal, vx, vy) {
+            let container = document.getElementById('extra-panels');
+            let panelNum = id - 2;
+            let lightColor = lightenColor(color, 0.5);
+
+            let div = document.createElement('div');
+            div.className = 'panel extra';
+            div.id = 'panel' + id;
+            div.style.borderTopColor = color;
+            div.innerHTML = `
+                <h3 id="title${id}" style="color:${lightColor};">Pianeta ${panelNum}</h3>
+                <div class="control-group">
+                    <label><span class="lbl-name">Massa:</span><span class="lbl-val" id="m${id}-val">${Math.round(mass)}</span></label>
+                    <input type="range" id="m${id}" min="1" max="1000" value="${mass}">
+                </div>
+                <div class="control-group">
+                    <label><span class="lbl-name">Raggio:</span><span class="lbl-val" id="r${id}-val">${radiusVal === 0 ? 'Auto' : radiusVal.toFixed(1)}</span></label>
+                    <input type="range" id="r${id}" min="0" max="100" step="0.5" value="${radiusVal}">
+                    <div class="rs-info" id="rs${id}-info">Rs = <span id="rs${id}-val">--</span></div>
+                </div>
+                <div class="control-group">
+                    <label><span class="lbl-name">Velocità X:</span><span class="lbl-val" id="vx${id}-val">${vx.toFixed(1)}</span></label>
+                    <input type="range" id="vx${id}" min="-5" max="5" step="0.1" value="${vx}">
+                </div>
+                <div class="control-group">
+                    <label><span class="lbl-name">Velocità Y:</span><span class="lbl-val" id="vy${id}-val">${vy.toFixed(1)}</span></label>
+                    <input type="range" id="vy${id}" min="-5" max="5" step="0.1" value="${vy}">
+                </div>
+                <button class="brake-btn extra" id="brake${id}btn" onclick="brake(${id})">FRENA</button>
+                <button class="remove-btn" onclick="removeExtraBody(${id})">RIMUOVI</button>
+            `;
+            container.appendChild(div);
+
+            // Setup sliders for this body
+            setupSlider('m' + id, (val) => {
+                if (!bodies[id]) return;
+                bodies[id].m = val;
+                bodies[id].isBlackHole = checkBlackHole(bodies[id]);
+                updatePanelStyle(id);
+                updateSchwarzschildInfo(id);
+            });
+            setupSlider('vx' + id, (val) => { if (bodies[id]) bodies[id].vx = val; }, 'vx' + id);
+            setupSlider('vy' + id, (val) => { if (bodies[id]) bodies[id].vy = val; }, 'vy' + id);
+            setupRadiusSlider(id);
+
+            updateSchwarzschildInfo(id);
+            updatePanelStyle(id);
+        }
+
+        function removeExtraBody(id) {
+            if (bodies[id]) delete bodies[id];
+            let panel = document.getElementById('panel' + id);
+            if (panel) panel.remove();
+        }
+
         setTimeout(() => {
             resizeCanvas();
-            // Initialize Schwarzschild info on load
             updateSchwarzschildInfo(1);
             updateSchwarzschildInfo(2);
+            initBodies();
+            centerCoM();
             loop();
         }, 50);
 
