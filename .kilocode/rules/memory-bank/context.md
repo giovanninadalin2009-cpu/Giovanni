@@ -85,3 +85,4 @@ export async function GET() {
 | Date | Changes |
 |------|---------|
 | Initial | Template created with base setup |
+| 2026-02-28 | Added gravitational simulation (`public/sim.html`) with black hole feature: radius sliders per body, Schwarzschild radius formula, black hole visual (accretion disk, photon sphere, event horizon, Hawking sparkles), panel style changes when BH active |
