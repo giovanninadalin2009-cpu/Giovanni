@@ -351,6 +351,11 @@
         let absorptionBurst = null; // { x, y, timer, maxTimer, bhId, absorbedColor }
         let absorptionParticles = [];
 
+        // ---- SOLO BLACK HOLE STATE ----
+        // After absorption, the surviving BH grows alone until it fills the screen
+        let soloBlackHoleId = null; // null or 1 or 2
+        let soloGrowPhase = 0;     // 0 = growing, 1 = screen-fill flash, then reset
+
         function initStars() {
             stars = [];
             for (let i = 0; i < 400; i++) {
@@ -648,6 +653,8 @@
             wavePhase = 0;
             absorptionBurst = null;
             absorptionParticles = [];
+            soloBlackHoleId = null;
+            soloGrowPhase = 0;
             
             // Reset panel styles
             updatePanelStyle(1);
@@ -840,6 +847,45 @@
                     absorptionBurst = null;
                     absorptionParticles = [];
                 }
+            }
+
+            // ---- SOLO BLACK HOLE: grow until it fills the screen, then reset ----
+            if (soloBlackHoleId !== null) {
+                let bh = bodies[soloBlackHoleId];
+
+                // Keep BH pulse animation running
+                bhPulse += 0.04 * Math.abs(timeScaleVal);
+
+                // Move BH toward screen center smoothly
+                let targetX = canvas.width / 2;
+                let targetY = canvas.height / 2;
+                bh.x += (targetX - bh.x) * 0.015;
+                bh.y += (targetY - bh.y) * 0.015;
+                bh.vx *= 0.97;
+                bh.vy *= 0.97;
+
+                // Grow radius each frame (accelerating growth)
+                let currentR = getRadius(bh);
+                let screenDiag = Math.sqrt(canvas.width * canvas.width + canvas.height * canvas.height) / 2;
+                let growSpeed = 0.08 + (currentR / screenDiag) * 1.5; // faster as it grows
+                bh.customRadius = currentR + growSpeed * Math.abs(timeScaleVal);
+
+                // Update slider UI to reflect growth
+                let rSlider = document.getElementById('r' + soloBlackHoleId);
+                let rVal = document.getElementById('r' + soloBlackHoleId + '-val');
+                if (rSlider) {
+                    let sliderMax = parseFloat(rSlider.max);
+                    rSlider.value = Math.min(bh.customRadius, sliderMax);
+                    rVal.innerText = bh.customRadius.toFixed(1);
+                }
+
+                // When BH radius covers the screen diagonal → flash and reset
+                if (bh.customRadius >= screenDiag * 1.05) {
+                    soloGrowPhase = 1; // trigger black flash
+                    setTimeout(() => resetSimulation(), 600);
+                    soloBlackHoleId = null; // prevent re-triggering
+                }
+                return; // skip normal physics while in solo mode
             }
 
             let subSteps = 500; 
@@ -1059,14 +1105,13 @@
                 });
             }
 
-            // Reset absorbed body: move it far away and make it invisible (mass=1, very small)
-            // We keep the simulation running with just the BH effectively alone
-            absorbed.x = bh.x + 99999;
-            absorbed.y = bh.y + 99999;
-            absorbed.vx = bh.vx;
-            absorbed.vy = bh.vy;
-            absorbed.m = 1;
-            absorbed.customRadius = 0.01;
+            // Completely hide the absorbed body — move it to infinity, zero mass, zero radius
+            absorbed.x = -999999;
+            absorbed.y = -999999;
+            absorbed.vx = 0;
+            absorbed.vy = 0;
+            absorbed.m = 0.001;
+            absorbed.customRadius = 0.001; // effectively invisible
             absorbed.isBlackHole = false;
             absorbed.trail = [];
             comTrail = [];
@@ -1081,10 +1126,14 @@
             let rVal2 = document.getElementById('r' + absorbedId + '-val');
             rSlider2.value = 0;
             rVal2.innerText = 'Auto';
-            absorbed.customRadius = 0;
+            absorbed.customRadius = 0.001;
             absorbed.isBlackHole = false;
             updatePanelStyle(absorbedId);
             updateSchwarzschildInfo(absorbedId);
+
+            // Enter solo black hole mode: BH grows alone until it fills the screen
+            soloBlackHoleId = bhId;
+            soloGrowPhase = 0;
         }
 
         function drawStars(camX, camY) {
@@ -1338,16 +1387,23 @@
             }
 
             // Draw bodies (black hole or normal)
-            if (p1.isBlackHole) {
-                drawBlackHole(p1.x, p1.y, getRadius(p1), bhPulse);
-            } else {
-                drawNormalBody(p1);
+            // In solo BH mode, only draw the surviving BH (skip the ghost body)
+            let skipId = soloBlackHoleId !== null ? (soloBlackHoleId === 1 ? 2 : 1) : null;
+
+            if (skipId !== 1) {
+                if (p1.isBlackHole) {
+                    drawBlackHole(p1.x, p1.y, getRadius(p1), bhPulse);
+                } else {
+                    drawNormalBody(p1);
+                }
             }
 
-            if (p2.isBlackHole) {
-                drawBlackHole(p2.x, p2.y, getRadius(p2), bhPulse + Math.PI); // offset phase for variety
-            } else {
-                drawNormalBody(p2);
+            if (skipId !== 2) {
+                if (p2.isBlackHole) {
+                    drawBlackHole(p2.x, p2.y, getRadius(p2), bhPulse + Math.PI);
+                } else {
+                    drawNormalBody(p2);
+                }
             }
 
             // ---- DRAW ABSORPTION BURST ----
@@ -1401,28 +1457,65 @@
                 ctx.globalAlpha = 1.0;
             }
 
-            let refVx = isComFrame ? comVx : 0;
-            let refVy = isComFrame ? comVy : 0;
+            // In solo BH mode, skip CoM cross and velocity vectors (no second body)
+            if (soloBlackHoleId === null) {
+                let refVx = isComFrame ? comVx : 0;
+                let refVy = isComFrame ? comVy : 0;
 
-            drawVector(p1.x, p1.y, p1.vx - refVx, p1.vy - refVy, p1.lightColor);
-            drawVector(p2.x, p2.y, p2.vx - refVx, p2.vy - refVy, p2.lightColor);
+                drawVector(p1.x, p1.y, p1.vx - refVx, p1.vy - refVy, p1.lightColor);
+                drawVector(p2.x, p2.y, p2.vx - refVx, p2.vy - refVy, p2.lightColor);
 
-            drawVector(comX, comY, comVx, comVy, '#ff0000');
+                drawVector(comX, comY, comVx, comVy, '#ff0000');
 
-            let crossSize = 5 / cameraScale; 
-            ctx.beginPath();
-            ctx.strokeStyle = '#ff0000';
-            ctx.lineWidth = 2 / cameraScale; 
+                let crossSize = 5 / cameraScale;
+                ctx.beginPath();
+                ctx.strokeStyle = '#ff0000';
+                ctx.lineWidth = 2 / cameraScale;
 
-            ctx.moveTo(comX - crossSize, comY);
-            ctx.lineTo(comX + crossSize, comY);
+                ctx.moveTo(comX - crossSize, comY);
+                ctx.lineTo(comX + crossSize, comY);
 
-            ctx.moveTo(comX, comY - crossSize);
-            ctx.lineTo(comX, comY + crossSize);
+                ctx.moveTo(comX, comY - crossSize);
+                ctx.lineTo(comX, comY + crossSize);
 
-            ctx.stroke();
+                ctx.stroke();
+            }
 
             ctx.restore();
+
+            // ---- SOLO BH DARKENING OVERLAY (drawn in screen space, outside camera transform) ----
+            if (soloBlackHoleId !== null || soloGrowPhase === 1) {
+                let bh = soloBlackHoleId !== null ? bodies[soloBlackHoleId] : null;
+                let screenDiag = Math.sqrt(canvas.width * canvas.width + canvas.height * canvas.height) / 2;
+                let bhR = bh ? getRadius(bh) : screenDiag;
+                let fillFraction = Math.min(bhR / screenDiag, 1.0);
+
+                // Dark vignette that grows with the BH
+                let vigAlpha = fillFraction * 0.55;
+                let vigGrad = ctx.createRadialGradient(
+                    canvas.width / 2, canvas.height / 2, screenDiag * 0.1,
+                    canvas.width / 2, canvas.height / 2, screenDiag
+                );
+                vigGrad.addColorStop(0, `rgba(0,0,0,0)`);
+                vigGrad.addColorStop(0.5, `rgba(0,0,0,${vigAlpha * 0.3})`);
+                vigGrad.addColorStop(1, `rgba(0,0,0,${vigAlpha})`);
+                ctx.fillStyle = vigGrad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Purple tint overlay as BH dominates
+                if (fillFraction > 0.4) {
+                    let purpleAlpha = (fillFraction - 0.4) / 0.6 * 0.25;
+                    ctx.fillStyle = `rgba(60, 0, 80, ${purpleAlpha})`;
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+
+            // ---- SCREEN-FILL FLASH when BH swallows everything ----
+            if (soloGrowPhase === 1) {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.95)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.globalAlpha = 1.0;
+            }
         }
 
         function loop() {
