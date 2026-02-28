@@ -37,7 +37,7 @@
             padding: 6px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            justify-content: space-evenly; 
             z-index: 10;
             user-select: none; 
             -webkit-user-select: none;
@@ -89,13 +89,13 @@
         #resetBtn { background-color: #555555; } 
         #resetBtn:active { background-color: #333333; }
         
-        #centerBtn { background-color: #ff0000; color: white; }
+        #centerBtn { background-color: #ff0000; margin-bottom: 2px; color: white; }
         #centerBtn:active { background-color: #cc0000; }
         
-        #refFrameBtn { background-color: #666666; width: 100%; }
+        #refFrameBtn { background-color: #666666; width: 100%; margin-bottom: 2px;}
         #refFrameBtn:active { background-color: #444444; }
 
-        #addPlanetsBtn { background-color: #00897b; width: 100%; }
+        #addPlanetsBtn { background-color: #00897b; width: 100%; margin-bottom: 2px; }
         #addPlanetsBtn:active { background-color: #00695c; }
 
         .panel {
@@ -107,11 +107,20 @@
         .panel.yellow { border-top: 3px solid #ffcc00; } 
         .panel.extra { border-top: 3px solid #aaaaaa; }
         /* Black hole panel style */
+        .panel.blackhole1 { border-top: 3px solid #aa00ff; background: #1a0a2a; }
+        .panel.blackhole2 { border-top: 3px solid #aa00ff; background: #1a0a2a; }
         .panel.blackhole { border-top: 3px solid #aa00ff; background: #1a0a2a; }
         
         h3 { font-size: 12px; margin-bottom: 5px; text-align: center; }
         .control-group { margin-bottom: 4px; }
-        label { display: flex; align-items: center; justify-content: space-between; font-size: 10px; margin-bottom: 2px; color: #ccc; }
+        label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 10px;
+            margin-bottom: 2px;
+            color: #ccc;
+        }
         label .lbl-name { flex: 1; }
         label .lbl-val { text-align: right; min-width: 32px; color: #fff; }
         
@@ -393,7 +402,7 @@
             </div>
 
             <div class="control-group">
-                <label><span class="lbl-name">Perdita Energia:</span></label>
+                <label><span class="lbl-name">Tasso Perdita Energia</span></label>
                 <div class="flex-row">
                     <input type="range" id="energyLoss" min="0" max="6.25" step="0.25" value="0">
                     <span style="font-size: 9px; color: #888;">MAX</span>
@@ -513,7 +522,10 @@
         // ---- BODIES MAP: id -> body object ----
         // ids 1 and 2 are the original blue/yellow bodies
         // ids 3+ are extra bodies added dynamically
-        let bodies = {};
+        let bodies = {
+            1: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#0077ff', lightColor: '#88ccff', trail: [], customRadius: 0, isBlackHole: false, isExtra: false },
+            2: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#ffcc00', lightColor: '#ffffcc', trail: [], customRadius: 0, isBlackHole: false, isExtra: false }
+        };
         let nextBodyId = 3;
 
         // Extra colors palette for new planets
@@ -523,8 +535,7 @@
         ];
         let extraColorIndex = 0;
 
-        // ---- INTERACTION SLIDERS FLAGS ----
-        let interactingSliders = {};
+        let interactingSliders = { vx1: false, vy1: false, vx2: false, vy2: false };
 
         // ---- BLACK HOLE ANIMATION STATE ----
         let bhPulse = 0;
@@ -536,37 +547,6 @@
         // ---- SOLO BLACK HOLE STATE ----
         let soloBlackHoleId = null;
         let soloGrowPhase = 0;
-
-        // ---- INIT BODIES ----
-        function initBodies() {
-            bodies = {
-                1: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#0077ff', lightColor: '#88ccff', trail: [], customRadius: 0, isBlackHole: false, isExtra: false },
-                2: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#ffcc00', lightColor: '#ffffcc', trail: [], customRadius: 0, isBlackHole: false, isExtra: false }
-            };
-            nextBodyId = 3;
-            extraColorIndex = 0;
-        }
-
-        function initStars() {
-            stars = [];
-            for (let i = 0; i < 400; i++) {
-                stars.push({
-                    x: Math.random() * canvas.width,
-                    y: Math.random() * canvas.height,
-                    size: Math.random() * 1.5 + 0.8,
-                    opacity: Math.random() * 0.6 + 0.4,
-                    parallax: Math.random() * 0.4 + 0.05 
-                });
-            }
-        }
-
-        function resizeCanvas() {
-            canvas.width = document.getElementById('canvas-container').clientWidth;
-            canvas.height = document.getElementById('canvas-container').clientHeight;
-            initStars();
-            if(!isRunning && !isExploding) centerCoM();
-        }
-        window.addEventListener('resize', resizeCanvas);
 
         function getBodyIds() {
             return Object.keys(bodies).map(Number);
@@ -595,6 +575,27 @@
             });
             return { vx: vx / totalM, vy: vy / totalM };
         }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < 400; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5 + 0.8,
+                    opacity: Math.random() * 0.6 + 0.4,
+                    parallax: Math.random() * 0.4 + 0.05 
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = document.getElementById('canvas-container').clientWidth;
+            canvas.height = document.getElementById('canvas-container').clientHeight;
+            initStars();
+            if(!isRunning && !isExploding) centerCoM();
+        }
+        window.addEventListener('resize', resizeCanvas);
 
         function centerCoM() {
             let cx = canvas.width / 2;
@@ -787,7 +788,9 @@
             if (targetCheckboxLabel) {
                 e.preventDefault();
                 let cb = targetCheckboxLabel.querySelector('input[type="checkbox"]');
-                if (cb) cb.checked = !cb.checked; 
+                if (cb) {
+                    cb.checked = !cb.checked; 
+                }
                 return;
             }
 
@@ -843,12 +846,15 @@
             
             // Remove extra panels
             document.getElementById('extra-panels').innerHTML = '';
-            interactingSliders = {};
+            interactingSliders = { vx1: false, vy1: false, vx2: false, vy2: false };
 
-            initBodies();
-
-            bodies[1].vx = 0; bodies[1].vy = 0; bodies[1].m = 500; bodies[1].customRadius = 0; bodies[1].isBlackHole = false;
-            bodies[2].vx = 0; bodies[2].vy = 0; bodies[2].m = 500; bodies[2].customRadius = 0; bodies[2].isBlackHole = false;
+            // Reset bodies to original 2
+            bodies = {
+                1: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#0077ff', lightColor: '#88ccff', trail: [], customRadius: 0, isBlackHole: false, isExtra: false },
+                2: { x: 0, y: 0, vx: 0, vy: 0, m: 500, color: '#ffcc00', lightColor: '#ffffcc', trail: [], customRadius: 0, isBlackHole: false, isExtra: false }
+            };
+            nextBodyId = 3;
+            extraColorIndex = 0;
 
             document.getElementById('m1').value = 500; document.getElementById('m1-val').innerText = "500";
             document.getElementById('m2').value = 500; document.getElementById('m2-val').innerText = "500";
@@ -901,7 +907,9 @@
         }
 
         function getRadius(body) {
-            if (body.customRadius > 0) return body.customRadius;
+            if (body.customRadius > 0) {
+                return body.customRadius;
+            }
             return getRadiusAuto(body.m);
         }
 
@@ -922,7 +930,7 @@
             let isBH = body.isBlackHole;
 
             if (isBH) {
-                panel.className = 'panel blackhole';
+                panel.className = 'panel blackhole' + (id <= 2 ? id : '');
                 let name = id === 1 ? 'Blu' : id === 2 ? 'Giallo' : ('Extra ' + (id - 2));
                 title.innerHTML = 'Corpo ' + name + ' <span class="bh-badge">⚫ BUCO NERO</span>';
                 title.style.color = '#cc88ff';
@@ -1137,6 +1145,7 @@
                     for (let j = i + 1; j < ids.length && !collisionHandled; j++) {
                         let idA = ids[i], idB = ids[j];
                         let pA = bodies[idA], pB = bodies[idB];
+                        if (!pA || !pB) continue;
                         let dx = pB.x - pA.x, dy = pB.y - pA.y;
                         let dist = Math.sqrt(dx*dx + dy*dy);
 
@@ -1153,7 +1162,19 @@
                                 }
                                 collisionHandled = true;
                             } else {
-                                triggerExplosion(pA, pB); collisionHandled = true;
+                                // Only explode if both are original bodies (1 and 2)
+                                // Extra bodies just bounce/merge
+                                if (idA <= 2 && idB <= 2) {
+                                    triggerExplosion(pA, pB); collisionHandled = true;
+                                } else {
+                                    // Simple merge: larger absorbs smaller
+                                    if (pA.m >= pB.m) {
+                                        triggerAbsorption(idA, idB);
+                                    } else {
+                                        triggerAbsorption(idB, idA);
+                                    }
+                                    collisionHandled = true;
+                                }
                             }
                         }
                     }
@@ -1161,7 +1182,6 @@
                 if (collisionHandled) return;
 
                 // N-body gravitational forces
-                // Accumulate accelerations
                 let ax = {}, ay = {};
                 ids.forEach(id => { ax[id] = 0; ay[id] = 0; });
 
@@ -1169,6 +1189,7 @@
                     for (let j = i + 1; j < ids.length; j++) {
                         let idA = ids[i], idB = ids[j];
                         let pA = bodies[idA], pB = bodies[idB];
+                        if (!pA || !pB) continue;
                         let dx = pB.x - pA.x, dy = pB.y - pA.y;
                         let dist = Math.max(Math.sqrt(dx*dx + dy*dy), 5);
                         let force = (G * pA.m * pB.m) / (dist * dist);
@@ -1185,6 +1206,7 @@
                 ids.forEach(id => {
                     if (draggedBody === id) return;
                     let b = bodies[id];
+                    if (!b) return;
                     b.vx += ax[id] * dt;
                     b.vy += ay[id] * dt;
                     b.vx -= b.vx * energyLossRate * dt;
@@ -1227,7 +1249,7 @@
             let trailLimit = parseInt(document.getElementById('trailLen').value);
             if (document.getElementById('showTrails').checked && trailLimit > 0) {
                 ids.forEach(id => {
-                    if (draggedBody !== id) {
+                    if (draggedBody !== id && bodies[id]) {
                         bodies[id].trail.push({x: bodies[id].x, y: bodies[id].y, cx: comX, cy: comY});
                         while(bodies[id].trail.length > trailLimit) bodies[id].trail.shift();
                     }
@@ -1235,7 +1257,7 @@
                 comTrail.push({x: comX, y: comY, cx: comX, cy: comY}); 
                 while(comTrail.length > trailLimit) comTrail.shift();
             } else { 
-                ids.forEach(id => { bodies[id].trail = []; });
+                ids.forEach(id => { if (bodies[id]) bodies[id].trail = []; });
                 comTrail = []; 
             }
 
@@ -1278,10 +1300,12 @@
             let absorbed = bodies[absorbedId];
             if (!bh || !absorbed) return;
 
+            // Conservation of momentum
             let totalM = bh.m + absorbed.m;
             bh.vx = (bh.vx * bh.m + absorbed.vx * absorbed.m) / totalM;
             bh.vy = (bh.vy * bh.m + absorbed.vy * absorbed.m) / totalM;
 
+            // BH grows
             let absorbedR = getRadius(absorbed);
             let growAmount = absorbedR * 0.35;
             let currentR = getRadius(bh);
@@ -1338,14 +1362,14 @@
                 });
             }
 
-            // Remove absorbed body from simulation
+            // Remove absorbed body
             if (absorbedId > 2) {
                 // Extra body: remove panel and delete from bodies
                 let panel = document.getElementById('panel' + absorbedId);
                 if (panel) panel.remove();
                 delete bodies[absorbedId];
             } else {
-                // Original body: hide it
+                // Original body: hide it (keep for UI compatibility)
                 absorbed.x = -999999; absorbed.y = -999999;
                 absorbed.vx = 0; absorbed.vy = 0;
                 absorbed.m = 0.001; absorbed.customRadius = 0.001;
@@ -1366,7 +1390,7 @@
 
             // Check if only one body remains → solo BH mode
             let remaining = getBodyIds().filter(id => bodies[id] && bodies[id].m > 1);
-            if (remaining.length === 1 && bodies[remaining[0]].isBlackHole) {
+            if (remaining.length === 1 && bodies[remaining[0]] && bodies[remaining[0]].isBlackHole) {
                 soloBlackHoleId = remaining[0];
                 soloGrowPhase = 0;
             }
@@ -1447,6 +1471,7 @@
             }
         }
 
+        // ---- DRAW BLACK HOLE ----
         function drawBlackHole(x, y, radius, pulse) {
             let r = radius;
 
@@ -1531,20 +1556,10 @@
             }
         }
 
+        // ---- DRAW NORMAL BODY ----
         function drawNormalBody(body) {
-            let r = getRadius(body);
-            // Glow
-            let grad = ctx.createRadialGradient(body.x, body.y, r * 0.3, body.x, body.y, r * 2.2);
-            grad.addColorStop(0, body.color);
-            grad.addColorStop(0.5, body.color + '88');
-            grad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.beginPath();
-            ctx.arc(body.x, body.y, r * 2.2, 0, Math.PI * 2);
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(body.x, body.y, r, 0, Math.PI * 2);
+            ctx.arc(body.x, body.y, getRadius(body), 0, Math.PI * 2);
             ctx.fillStyle = body.color;
             ctx.fill();
         }
@@ -1780,14 +1795,9 @@
             document.getElementById('planetCountInput').value = n;
 
             let list = document.getElementById('planetsList');
-            // Keep existing entries, add/remove as needed
-            let existing = list.querySelectorAll('.planet-entry');
-            
-            // Remove excess
             while (list.children.length > n) {
                 list.removeChild(list.lastChild);
             }
-            // Add missing
             while (list.children.length < n) {
                 let idx = list.children.length + 1;
                 let color = EXTRA_COLORS[(extraColorIndex + idx - 1) % EXTRA_COLORS.length];
@@ -1837,7 +1847,6 @@
                 let vx = parseFloat(entry.querySelector('.pe-vx').value);
                 let vy = parseFloat(entry.querySelector('.pe-vy').value);
 
-                // Lighten color for glow
                 let lightColor = lightenColor(color, 0.5);
 
                 let id = nextBodyId++;
@@ -1860,7 +1869,6 @@
                 };
                 bodies[id].isBlackHole = checkBlackHole(bodies[id]);
 
-                // Create panel
                 addExtraPanel(id, color, mass, radiusVal, vx, vy);
             });
 
@@ -1936,8 +1944,6 @@
             resizeCanvas();
             updateSchwarzschildInfo(1);
             updateSchwarzschildInfo(2);
-            initBodies();
-            centerCoM();
             loop();
         }, 50);
 
